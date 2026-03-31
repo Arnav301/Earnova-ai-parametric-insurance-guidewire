@@ -1,0 +1,7 @@
+node_modules
+
+.env
+
+db_schema.sql
+
+test_e2e.js
