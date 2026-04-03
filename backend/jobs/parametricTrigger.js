@@ -2,6 +2,7 @@ const cron = require('node-cron');
 const supabase = require('../config/supabase');
 const { getWeatherForZone } = require('../services/weatherService');
 const { getAqiForZone } = require('../services/aqiService');
+const { sendPushNotification } = require('../services/notificationService');
 
 // Define exactly what triggers an insurance payout
 const PARAMETRIC_THRESHOLDS = {
@@ -84,6 +85,14 @@ const runTriggerChecks = async () => {
                             payout_amount: policy.plans.coverage_amount,
                             status: 'pending' // Moves to Fraud Checker before 'paid'
                         }]);
+
+                        // Send Instant Alert directly to Worker's screen when auto-claim runs!
+                        await sendPushNotification(
+                            policy.user_id,
+                            '🚨 Critical Weather Detected!',
+                            `We detected bad weather in ${zone}. Escrow has securely auto-generated a ₹${policy.plans.coverage_amount} claim for your account!`,
+                            { policy_id: policy.id, amount: String(policy.plans.coverage_amount) }
+                        );
                     } else {
                         console.log(`      Claim already filed today for Policy ${policy.id}, skipping deduction.`);
                     }

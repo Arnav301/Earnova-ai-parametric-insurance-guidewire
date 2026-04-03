@@ -17,11 +17,13 @@ app.use(morgan('dev'));
 const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const policyRoutes = require('./routes/policyRoutes');
+const claimRoutes = require('./routes/claimRoutes');
 
 // Mount routers
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/profile', profileRoutes);
 app.use('/api/v1/policies', policyRoutes);
+app.use('/api/v1/claims', claimRoutes);
 
 // Dev route for testing triggers directly
 app.post('/api/v1/dev/trigger', async (req, res) => {
@@ -41,7 +43,7 @@ app.get('/', (req, res) => {
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-    console.error(err.stack);
+    console.error("SERVER ERROR DEBUG:", err);
     res.status(500).json({ success: false, message: err.message || 'Server Error' });
 });
 
