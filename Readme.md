@@ -1,8 +1,8 @@
-# 🚀 Earnova
+# 🚀 Earnova: Parametric Micro-Insurance for Gig Workers
 
 ![Hackathon](https://img.shields.io/badge/Hackathon-Guidewire%20DEVTrails-blue)
 ![Team](https://img.shields.io/badge/Team-Optimizers-orange)
-![Stack](https://img.shields.io/badge/Stack-MERN-green)
+![Stack](https://img.shields.io/badge/Stack-Node%2BReact%2BPython-green)
 ![AI](https://img.shields.io/badge/AI-Risk%20Prediction-purple)
 ![Model](https://img.shields.io/badge/Pricing-Weekly-yellow)
 
@@ -15,58 +15,89 @@
 
 **Earnova** is an AI-powered parametric insurance platform designed to protect **gig delivery workers** from income loss caused by external disruptions such as **heavy rain, extreme heat, pollution, floods, or curfews**.
 
-Delivery partners rely on daily work hours to earn income. When environmental disruptions occur, they often lose earnings with no financial safety net.
+Delivery partners rely on daily work hours to earn income. When environmental disruptions occur, they often lose earnings with no financial safety net. Earnova solves this by combining:
 
-Earnova solves this by combining:
+- 🌧 **Environmental monitoring** (OpenWeatherMap & AQICN)
+- 🤖 **AI-based risk prediction** (Gradient Boosting ML)
+- ⚡ **Automated parametric claim triggers** (Node-Cron Engine)
+- 💳 **Instant payout & payment pipelines** (Razorpay & Firebase mock integration)
 
-- 🌧 Environmental monitoring  
-- 🤖 AI-based risk prediction  
-- ⚡ Automated parametric claim triggers  
-- 💳 Instant payout simulation  
-
-The platform automatically detects disruptions and **initiates compensation for lost income without manual claims.**
+The platform automatically detects disruptions and **initiates compensation for lost income without manual claims**, while also providing NLP-based fraud detection for any manually submitted claims.
 
 ---
 
-# 🎯 Problem Statement
+# 🏗 What We Built (E2E Architecture)
 
-Gig workers often lose **20–30% of their monthly income** due to environmental or social disruptions.
+Our solution spans a modern, multi-tier microservices architecture:
 
-| Disruption | Examples | Impact |
-|-----------|----------|--------|
-| 🌧 Weather | Heavy rain, floods, extreme heat | Deliveries halted |
-| 🌫 Pollution | Hazardous AQI levels | Unsafe working conditions |
-| 🚧 Social | Curfews, strikes, zone closures | Delivery routes blocked |
+### 1. Node.js Backend (Core Engine)
+- **Framework:** Express.js, running on Port `5000`.
+- **Database:** Supabase (PostgreSQL) using **Row Level Security (RLS)** bypasses via `Service Role Keys` for secure admin operations.
+- **Parametric Trigger Cron (`jobs/parametricTrigger.js`):** Runs periodically to check weather and AQI for active policy zones. If thresholds are breached (e.g., Rainfall > 50mm, AQI > 400), it auto-generates payouts.
+- **Integrations:**
+  - **Razorpay:** Generates orders, handles test keys gracefully, and implements HMAC SHA256 Signature verification to activate policies.
+  - **Firebase Admin SDK:** Server-side push notifications (simulated) alerting workers of bad weather and auto-payouts.
 
-Currently, gig workers have **no insurance protection for such income loss.**
+### 2. Python AI Microservice (`ai_service`)
+- **Framework:** FastAPI / Uvicorn, running on Port `8000`.
+- **Machine Learning Pricing (`risk_scorer.py`):** Uses **Scikit-Learn's `GradientBoostingRegressor`** trained in-memory on a synthetic dataset of 2,000 historical weather/zone variables to dynamically calculate risk multiplier premiums.
+- **NLP Fraud Detection (`claim_analyzer.py`):** Utilizes **HuggingFace `transformers` (`sentiment-analysis`)** to analyze manually submitted claim text. It flags suspicious claims based on intense negative sentiment or explicit fraud keywords ("fake", "scam").
 
----
-
-# 💡 Our Solution
-
-Earnova uses **parametric insurance**, where payouts are triggered automatically when disruption conditions are met.
-
-### How It Works
-
-1️⃣ Worker activates weekly protection  
-2️⃣ System monitors environmental conditions  
-3️⃣ AI calculates disruption risk  
-4️⃣ Parametric trigger activates claim  
-5️⃣ Instant payout is processed  
-
-This creates a **zero-touch insurance experience for gig workers.**
+### 3. React Frontend (`frontend`)
+- **Framework:** Vite + React + Axios, running on Port `3000`.
+- **Testing Dashboard:** Built an interactive Single Page Application (SPA) testing UI (`src/App.jsx`) to:
+  1. Register/Login users.
+  2. Select geographic zones (Delhi, Kerala, Odisha) and request a dynamic quote from the AI via the backend.
+  3. Create mock Razorpay orders to securely bin a 7-day active policy to the user.
+  4. Submit manual claims with text descriptions that get piped directly into the NLP fraud analysis module.
 
 ---
 
-# ✨ Key Features
+# 🚀 How to Run the Project Locally
 
-| Feature | Description |
-|-------|-------------|
-| 🤖 AI Risk Assessment | Predict disruption probability |
-| 💰 Weekly Premium Model | Affordable micro-insurance |
-| ⚡ Automatic Claims | Disruptions trigger payouts |
-| 🛡 Fraud Detection | Multi-layer anti-spoofing & fraud prevention |
-| 📊 Analytics Dashboard | Worker & admin insights |
+The project requires three separate terminal windows side-by-side to replicate the real microservice environment.
+
+### Step 1: Start the Backend (Node.js)
+```bash
+cd backend
+npm install
+# Ensure .env contains SUPABASE, RAZORPAY, OPENWEATHER, AQICN keys
+node server.js
+```
+*(Runs on `http://localhost:5000`)*
+
+### Step 2: Start the AI Service (Python)
+```bash
+cd ai_service
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn api.main:app --reload --port 8000
+```
+*(Runs on `http://localhost:8000`. First request will train the ML model & download the HuggingFace NLP pipeline)*
+
+### Step 3: Start the Frontend (React)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+*(Runs on `http://localhost:3000`. Open this in your browser to interact with the system!)*
+
+---
+
+# ✨ Key Features & Task Completion
+
+| Module | Feature | Status |
+|-------|---------|--------|
+| **Core DB** | Supabase Auth, Profiles, Plans, Policies, Claims | ✅ Complete |
+| **Backend** | Escrow bypass (Service Keys), Axios wrappers | ✅ Complete |
+| **Security** | Razorpay HMAC Verification, RLS Bypasses | ✅ Complete |
+| **AI Pricing** | Scikit-Learn GradientBoost risk scoring | ✅ Complete |
+| **AI NLP** | HuggingFace Transformers claim fraud detection | ✅ Complete |
+| **Web UI** | Vite React Client linking all APIs | ✅ Complete |
+| **Automation**| Node-Cron Parametric Environmental Triggers | ✅ Complete |
+| **Alerts** | Firebase Push Notification stubs | ✅ Complete |
 
 ---
 
@@ -75,26 +106,24 @@ This creates a **zero-touch insurance experience for gig workers.**
 ```mermaid
 flowchart TD
 
-A[Worker App]
-B[Frontend Dashboard]
-C[Backend API]
-D[AI Risk Engine]
-E[Parametric Trigger Engine]
-F[Fraud Detection Engine]
-G[External APIs]
-H[Payment Gateway]
-I[Database]
+A[Worker App / Vite UI P:3000]
+B[Node.js Express Backend P:5000]
+C[Python FastAPI AI P:8000]
+D[Supabase PostgreSQL]
+E[Razorpay Gateway]
+F[OpenWeather & AQICN]
 
-A --> B
-B --> C
-C --> D
-C --> F
-D --> E
-F --> E
-E --> H
-E --> I
-G --> D
+A -->|Request Quote / Claim| B
+B <-->|Auth & Sync| D
+B -->|Fetch Risk / NLP Score| C
+C -->|Predicts Value| B
+B -->|Fetch Weather| F
+B -->|Generate Order| E
 ```
+
+---
+
+*Built with ❤️ for Guidewire DEVTrails 2026!*
 
 ---
 
@@ -145,6 +174,8 @@ High → Block
 - Continuous model retraining  
 - Adaptive thresholds  
 - Real-time monitoring  
+
+---
 
 # 🔄 Workflow
 

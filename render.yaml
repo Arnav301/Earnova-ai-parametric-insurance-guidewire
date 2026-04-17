@@ -1,0 +1,59 @@
+services:
+  # 1. Python AI Microservice
+  - type: web
+    name: earnova-ai-service
+    env: python
+    region: oregon
+    rootDir: ai_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.12
+
+  # 2. Node.js Backend API
+  - type: web
+    name: earnova-backend
+    env: node
+    region: oregon
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 20.10.0
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: earnova-ai-service
+          envVarKey: RENDER_EXTERNAL_URL
+      # Remember to manually set these in the Render Dashboard!
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: OPENWEATHERMAP_API_KEY
+        sync: false
+      - key: AQICN_API_KEY
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+
+  # 3. React Frontend
+  - type: web
+    name: earnova-frontend
+    env: static
+    region: oregon
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    publishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: earnova-backend
+          envVarKey: RENDER_EXTERNAL_URL
